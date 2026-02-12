@@ -1,13 +1,11 @@
 # Specification
 
 ## Summary
-**Goal:** Fix deployment build failures ([NPM_INSTALL_ERROR]) by stabilizing the monorepo workspace install/build process.
+**Goal:** Ensure `/sitemap.xml` is served as a real static XML asset (not handled by the SPA router) and is verifiable in production.
 
 **Planned changes:**
-- Standardize the repo on a single package manager (npm or pnpm) and remove conflicting lockfiles across the root and both workspaces.
-- Validate and correct root + workspace configuration so exactly 2 workspaces are recognized and install cleanly from the root.
-- Pin/enforce an LTS Node.js runtime version (18.x or 20.x) for builds/deploys.
-- Resolve dependency/peer-dependency install conflicts by removing unnecessary dependencies and aligning versions where needed across workspaces.
-- Regenerate the lockfile from a clean state and confirm installs/builds succeed for both workspace projects.
+- Add a static `frontend/public/sitemap.xml` file so requests to `/sitemap.xml` return raw XML instead of the app’s Not Found/page shell.
+- Ensure the deployed `/sitemap.xml` is publicly accessible (no auth), returns HTTP 200, and is served with `Content-Type: application/xml`.
+- Add/update deployment verification documentation/checklist with explicit steps to confirm `/sitemap.xml` behavior at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.
 
-**User-visible outcome:** Deployments complete successfully without [NPM_INSTALL_ERROR], and the redeployed site loads after a successful build.
+**User-visible outcome:** Visiting `https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns the raw sitemap XML with HTTP 200 and `Content-Type: application/xml`, without rendering the SPA UI or Not Found page.

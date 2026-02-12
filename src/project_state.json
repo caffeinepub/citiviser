@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 21,
+  "projectStateVersion": 23,
   "summary": "Citiviser MVP scope is revised to be customer-facing only (no Partner app), focused on occasion-first discovery, structured pricing transparency, verified trust signals, real availability, instant booking with Stripe, mobile-first premium UI, and SEO infrastructure; bookings do not require confirmation emails.",
   "architectural_notes": [
     "Stripe is the sole payment method; do not integrate Paytm/PhonePe/Google Pay.",
@@ -20,7 +20,8 @@
     "Public listing call failed because target canister was stopped (IC0508 reject code 5) when calling listPropertiesPublic; requires deploy/runtime fix plus graceful handling in code.",
     "Customer role setup fails immediately after selecting Customer role and pressing Enter: shows \"Failed to set up your role. Please try again.\" with no browser console errors reported.",
     "Login RoleSetup currently fails with: \"Unauthorized: Only admins can assign user roles\"; backend role-assignment endpoint is incorrectly admin-gated instead of allowing authenticated self-assignment.",
-    "Deployment/build failing with [NPM_INSTALL_ERROR] affecting all 2 workspace projects; likely mixed package managers/lockfiles, workspace config, Node version, or dependency/peer conflicts."
+    "Deployment/build failing with [NPM_INSTALL_ERROR] affecting all 2 workspace projects; likely mixed package managers/lockfiles, workspace config, Node version, or dependency/peer conflicts.",
+    "Visiting /sitemap.xml renders the frontend “Not Found” page instead of serving a static XML file; needs a real public-root sitemap.xml served directly with Content-Type: application/xml and HTTP 200 after redeploy."
   ],
   "isFixRequest": true,
   "existing_features": [
@@ -277,6 +278,30 @@
       "title": "Regenerate lockfile(s) from a clean state (delete node_modules and the lockfile, then run a fresh install) and redeploy; confirm the production build succeeds without [NPM_INSTALL_ERROR].",
       "reqIds": [
         "REQ-46"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-real-static-file-named-sitemap-xml-in-the-frontend-public-root-directory-frontend-public-sitemap-xml-so-that-it-is-served-directly-as-a-static-asset-and-not-handled-by-the-tanstack-spa-router-i-e-visiting-sitemap-xml-must-not-render-the-frontend-not-found-page",
+      "title": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
+      "reqIds": [
+        "REQ-47"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-deployed-sitemap-xml-response-is-served-with-http-200-and-content-type-application-xml-and-is-publicly-accessible-without-authentication-at-https-citiviser-g8x-caffeine-xyz-sitemap-xml",
+      "title": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
+      "reqIds": [
+        "REQ-48"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-after-implementing-the-static-sitemap-fix-redeploy-and-document-verification-steps-results-that-sitemap-xml-serves-raw-xml-not-the-site-layout-at-https-citiviser-g8x-caffeine-xyz-sitemap-xml-with-http-200-and-content-type-application-xml",
+      "title": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
+      "reqIds": [
+        "REQ-49"
       ],
       "version": 1
     }

@@ -78,6 +78,30 @@ After each deployment to production, verify the following:
    - Confirm the file loads without requiring Internet Identity login
    - Confirm no redirect to authentication page occurs
 
+### sitemap.xml Verification
+
+After each deployment to production, verify the following:
+
+1. **HTTP Status Check**
+   - Visit: https://citiviser-g8x.caffeine.xyz/sitemap.xml
+   - Confirm: HTTP 200 status returned
+   - Confirm: No authentication required (test while logged out)
+
+2. **Content Verification**
+   - The response must display raw XML (not HTML layout or "Not Found" page)
+   - Content-Type should be `application/xml` (or `application/xml; charset=utf-8`)
+   - XML structure should include:
+     - XML declaration: `<?xml version="1.0" encoding="UTF-8"?>`
+     - Root element: `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`
+     - URL entries with `<loc>`, `<lastmod>`, `<changefreq>`, `<priority>` elements
+
+3. **Accessibility Check**
+   - Open an incognito/private browser window
+   - Navigate to https://citiviser-g8x.caffeine.xyz/sitemap.xml
+   - Confirm the file loads without requiring Internet Identity login
+   - Confirm no redirect to authentication page occurs
+   - Confirm the browser displays raw XML (not the SPA router output)
+
 ### Build Success Verification
 
 After fixing [NPM_INSTALL_ERROR]:
@@ -106,11 +130,17 @@ After fixing [NPM_INSTALL_ERROR]:
 - [ ] Content matches exactly (2 lines, no extra whitespace)
 - [ ] Served as plain text
 - [ ] No redirect to login page
+- [ ] sitemap.xml returns HTTP 200
+- [ ] sitemap.xml accessible without authentication
+- [ ] sitemap.xml displays raw XML (not SPA layout)
+- [ ] sitemap.xml served with Content-Type: application/xml
+- [ ] No redirect to login page for sitemap.xml
 
 ### Notes
 
 - The robots.txt file is served as a static asset from `frontend/public/robots.txt`
+- The sitemap.xml file is served as a static asset from `frontend/public/sitemap.xml`
 - Vite automatically copies files from the `public` directory to the build output root
-- The file is publicly accessible and does not go through the SPA router or authentication layer
+- Both files are publicly accessible and do not go through the SPA router or authentication layer
 - Always use npm commands consistently (never mix with pnpm or yarn)
 - When [NPM_INSTALL_ERROR] occurs, follow the clean install procedure in `CLEAN_INSTALL.md`

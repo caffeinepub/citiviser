@@ -1,119 +1,52 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Stabilize workspace installs by standardizing package manager, Node LTS, and clean-install procedure (frontend scope)",
+  "title": "Serve /sitemap.xml as a static XML file from the frontend public root",
   "requirements": [
     {
-      "id": "REQ-42",
-      "summary": "Standardize on a single package manager within the frontend workspace and remove conflicting lockfiles/config.",
+      "id": "REQ-47",
+      "summary": "Add a static `frontend/public/sitemap.xml` so `/sitemap.xml` is served as an asset (not handled by the SPA router).",
       "acceptanceCriteria": [
-        "Repository contains only one lockfile type across the entire repo (either package-lock.json OR pnpm-lock.yaml), and the other lockfile type is removed everywhere.",
-        "No workspace contains a lockfile that conflicts with the chosen package manager.",
-        "CI/build uses the chosen package manager commands consistently (no mixing npm and pnpm in scripts)."
+        "A file exists at `frontend/public/sitemap.xml`.",
+        "In a production build, requesting `https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns the static file contents (raw XML) and does not render the app shell/layout or the frontend “Not Found” page."
       ],
       "file_operations": [
         {
-          "path": "frontend/.npmrc",
+          "path": "frontend/public/sitemap.xml",
           "operation": "create",
-          "description": "Add npm configuration to reinforce npm as the single package manager for the frontend workspace (e.g., ensure lockfile generation and consistent install behavior)."
-        },
-        {
-          "path": "frontend/pnpm-lock.yaml",
-          "operation": "delete",
-          "description": "Remove any pnpm lockfile from the frontend workspace to prevent mixed package-manager usage."
-        },
-        {
-          "path": "frontend/yarn.lock",
-          "operation": "delete",
-          "description": "Remove any Yarn lockfile from the frontend workspace to prevent mixed package-manager usage."
-        },
-        {
-          "path": "frontend/DEPLOYMENT_CHECKLIST.md",
-          "operation": "modify",
-          "description": "Update checklist to explicitly require using npm commands consistently for install/build within the frontend workspace and to flag/remediate conflicting lockfiles."
+          "description": "Create a real static XML sitemap file in the frontend public root so it is deployed and served directly as `/sitemap.xml` (bypassing the TanStack/SPA router). Include valid sitemap XML content (XML declaration + <urlset> with the canonical public URLs that exist today)."
         }
       ]
     },
     {
-      "id": "REQ-43",
-      "summary": "Document and validate that the frontend workspace is installable and correctly recognized as part of the root workspace setup.",
+      "id": "REQ-48",
+      "summary": "Ensure `/sitemap.xml` is publicly accessible and served as XML with HTTP 200 in production.",
       "acceptanceCriteria": [
-        "Root workspace configuration correctly enumerates both workspace projects so the installer recognizes exactly 2 workspaces.",
-        "Each workspace project has a valid package manifest and can be installed as part of the workspace install without errors.",
-        "A clean install from scratch (after deleting node_modules and regenerating the lockfile) completes successfully in the build environment."
+        "`GET https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns HTTP 200.",
+        "Response header `Content-Type` is `application/xml` (or includes `application/xml` with a charset).",
+        "The response body is raw XML (no HTML layout, no SPA router output).",
+        "The endpoint is accessible while logged out (no Internet Identity prompt/redirect)."
       ],
       "file_operations": [
         {
-          "path": "frontend/DEPLOYMENT_CHECKLIST.md",
+          "path": "frontend/public/sitemap.xml",
           "operation": "modify",
-          "description": "Add a section for verifying workspace integrity from a clean state from the frontend perspective (e.g., confirm the frontend project is recognized as a workspace and installs without errors when installing from the repo root)."
-        },
-        {
-          "path": "frontend/WORKSPACE_TROUBLESHOOTING.md",
-          "operation": "create",
-          "description": "Add a short troubleshooting guide for common workspace install failures as they relate to the frontend project (invalid manifests, mismatched lockfiles, and install commands)."
+          "description": "Ensure the sitemap file is well-formed XML (so the static server correctly classifies it as an XML asset) and contains only raw XML (no HTML/app shell), supporting an HTTP 200 asset response and an XML Content-Type when deployed."
         }
       ]
     },
     {
-      "id": "REQ-44",
-      "summary": "Enforce a Node.js LTS version for frontend builds to avoid install/build incompatibilities.",
+      "id": "REQ-49",
+      "summary": "Document post-deployment verification steps/results for `/sitemap.xml` (status, content-type, raw XML) against the production URL.",
       "acceptanceCriteria": [
-        "The project specifies a Node.js LTS version (18.x or 20.x) for the build environment (via the repo’s standard mechanism such as engines/.nvmrc/tooling config used by the platform).",
-        "Installs do not fail due to Node version incompatibilities in the deployment environment."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/.nvmrc",
-          "operation": "create",
-          "description": "Pin Node.js to an LTS version (choose 20.x) for consistent frontend local/dev and CI installs/builds."
-        },
-        {
-          "path": "frontend/DEPLOYMENT_CHECKLIST.md",
-          "operation": "modify",
-          "description": "Add a Node.js version verification step (LTS 18.x/20.x) as a prerequisite for running installs/builds for the frontend workspace."
-        }
-      ]
-    },
-    {
-      "id": "REQ-45",
-      "summary": "Resolve dependency/peer-dependency install conflicts affecting the frontend workspace by aligning and pruning dependencies.",
-      "acceptanceCriteria": [
-        "Dependency installation completes without peer-dependency resolution errors in the deployment environment.",
-        "Unneeded or unused dependencies that contribute to conflicts are removed from the relevant package manifests.",
-        "No dependency resolution warnings/errors remain that cause the deployment build to fail."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/DEPENDENCY_CONFLICTS.md",
-          "operation": "create",
-          "description": "Add a focused remediation note for the frontend workspace describing how to identify and resolve peer-dependency conflicts (including alignment expectations across workspaces) before regenerating the lockfile."
-        },
-        {
-          "path": "frontend/DEPLOYMENT_CHECKLIST.md",
-          "operation": "modify",
-          "description": "Add a step to verify peer-dependency resolution is clean for the frontend workspace (no install-blocking errors) and to remove unused dependencies that contribute to conflicts."
-        }
-      ]
-    },
-    {
-      "id": "REQ-46",
-      "summary": "Define and follow a clean-install + lockfile regeneration procedure for the frontend workspace to prevent recurring install failures.",
-      "acceptanceCriteria": [
-        "A clean install procedure is executed and results in a newly generated lockfile matching the chosen package manager.",
-        "Deployment pipeline/build completes successfully (no [NPM_INSTALL_ERROR]) for all 2 workspace projects.",
-        "The redeployed site loads successfully after the successful build/deploy."
+        "Repository includes an updated checklist/release note entry (or an addition to the existing deployment checklist) with explicit steps to verify `/sitemap.xml` status code, content-type, and body output.",
+        "The documented verification references the exact production URL: `https://citiviser-g8x.caffeine.xyz/sitemap.xml`."
       ],
       "file_operations": [
         {
           "path": "frontend/DEPLOYMENT_CHECKLIST.md",
           "operation": "modify",
-          "description": "Add explicit clean-install steps relevant to the frontend workspace (delete node_modules, remove conflicting lockfiles, run fresh install with the chosen package manager, then run the production build) and a verification step to confirm the deployed site loads."
-        },
-        {
-          "path": "frontend/CLEAN_INSTALL.md",
-          "operation": "create",
-          "description": "Create a single, repeatable clean-install runbook for the frontend workspace (including lockfile regeneration expectations) to use before redeploying when [NPM_INSTALL_ERROR] occurs."
+          "description": "Add a new \"sitemap.xml Verification\" section (mirroring the existing robots.txt section) with explicit logged-out steps to verify `https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns HTTP 200, has `Content-Type: application/xml` (or application/xml with charset), and shows raw XML (no SPA layout/Not Found)."
         }
       ]
     }

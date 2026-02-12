@@ -32,10 +32,11 @@
   "frontend/public/assets/generated/citiviser-logo.dim_512x512.svg": "SVG logo for Citiviser featuring a blue \"C\" shape with building silhouettes and an orange accent arc, matching the uploaded brand image.",
   "frontend/public/robots.txt": "Static robots.txt file with exact content \"User-agent: *\" and \"Allow: /\" served publicly at /robots.txt without authentication.",
   "frontend/robots.txt": "Repository root-level copy of robots.txt matching the deployed static file content exactly.",
-  "frontend/DEPLOYMENT_CHECKLIST.md": "Comprehensive deployment checklist including pre-deployment requirements (Node version, package manager consistency, workspace integrity, dependency resolution) and post-deployment verification steps for robots.txt and build success.",
+  "frontend/DEPLOYMENT_CHECKLIST.md": "Comprehensive deployment checklist including pre-deployment requirements (Node version, package manager consistency, workspace integrity, dependency resolution) and post-deployment verification steps for robots.txt, sitemap.xml, and build success.",
   "frontend/.npmrc": "npm configuration file enforcing npm as the single package manager with consistent lockfile generation settings.",
   "frontend/.nvmrc": "Node.js version file pinning the project to Node.js LTS version 20.x for consistent development and deployment environments.",
   "frontend/WORKSPACE_TROUBLESHOOTING.md": "Troubleshooting guide for common workspace install failures including mixed package managers, invalid manifests, workspace recognition issues, Node version incompatibility, and peer dependency conflicts with step-by-step resolution procedures.",
   "frontend/DEPENDENCY_CONFLICTS.md": "Detailed guide for identifying and resolving peer dependency conflicts in the frontend workspace, covering common conflicts (React, TypeScript, Radix UI), resolution strategies, alignment expectations across workspaces, and prevention best practices.",
-  "frontend/CLEAN_INSTALL.md": "Step-by-step runbook for performing a clean install of the frontend workspace when encountering [NPM_INSTALL_ERROR], including prerequisites, 10-step procedure, verification checklist, deployment steps, troubleshooting, and success criteria."
+  "frontend/CLEAN_INSTALL.md": "Step-by-step runbook for performing a clean install of the frontend workspace when encountering [NPM_INSTALL_ERROR], including prerequisites, 10-step procedure, verification checklist, deployment steps, troubleshooting, and success criteria.",
+  "frontend/public/sitemap.xml": "Static XML sitemap file containing canonical URLs for the Citiviser application (home, browse, partner dashboard, partner properties) served directly at /sitemap.xml without going through the SPA router."
 }

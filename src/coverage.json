@@ -1,82 +1,46 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-12T08:38:45.164Z",
+  "generatedAt": "2026-02-12T08:47:35.111Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 5,
-    "implemented": 5,
+    "total": 3,
+    "implemented": 3,
     "items": [
       {
-        "id": "REQ-42",
-        "summary": "Eliminate mixed package-manager usage across the monorepo/workspaces so the project uses exactly one package manager consistently (npm OR pnpm), with only the corresponding lockfile committed and no conflicting lockfiles present in any workspace.",
+        "id": "REQ-47",
+        "summary": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/.npmrc",
-          "frontend/pnpm-lock.yaml",
-          "frontend/yarn.lock",
-          "frontend/DEPLOYMENT_CHECKLIST.md"
+          "frontend/public/sitemap.xml"
         ],
         "matchedFiles": [
-          "frontend/.npmrc",
-          "frontend/pnpm-lock.yaml",
-          "frontend/yarn.lock",
-          "frontend/DEPLOYMENT_CHECKLIST.md"
+          "frontend/public/sitemap.xml"
         ]
       },
       {
-        "id": "REQ-43",
-        "summary": "Fix workspace configuration so the root workspace definition and each workspace project are valid and installable, and dependency installation succeeds from a clean state.",
+        "id": "REQ-48",
+        "summary": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md",
-          "frontend/WORKSPACE_TROUBLESHOOTING.md"
+          "frontend/public/sitemap.xml"
         ],
         "matchedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md",
-          "frontend/WORKSPACE_TROUBLESHOOTING.md"
+          "frontend/public/sitemap.xml"
         ]
       },
       {
-        "id": "REQ-44",
-        "summary": "Set the Node.js runtime version used for build/deploy to an LTS version (18.x or 20.x) and ensure the version requirement is enforced consistently for installs/builds.",
+        "id": "REQ-49",
+        "summary": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/.nvmrc",
           "frontend/DEPLOYMENT_CHECKLIST.md"
         ],
         "matchedFiles": [
-          "frontend/.nvmrc",
           "frontend/DEPLOYMENT_CHECKLIST.md"
-        ]
-      },
-      {
-        "id": "REQ-45",
-        "summary": "Resolve dependency and peer-dependency conflicts causing installation failure by removing unnecessary dependencies and aligning dependency versions across workspaces where required.",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/DEPENDENCY_CONFLICTS.md",
-          "frontend/DEPLOYMENT_CHECKLIST.md"
-        ],
-        "matchedFiles": [
-          "frontend/DEPENDENCY_CONFLICTS.md",
-          "frontend/DEPLOYMENT_CHECKLIST.md"
-        ]
-      },
-      {
-        "id": "REQ-46",
-        "summary": "Regenerate lockfile(s) from a clean state (delete node_modules and the lockfile, then run a fresh install) and redeploy; confirm the production build succeeds without [NPM_INSTALL_ERROR].",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md",
-          "frontend/CLEAN_INSTALL.md"
-        ],
-        "matchedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md",
-          "frontend/CLEAN_INSTALL.md"
         ]
       }
     ]
@@ -86,14 +50,8 @@
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/.npmrc",
-    "frontend/.nvmrc",
-    "frontend/CLEAN_INSTALL.md",
-    "frontend/DEPENDENCY_CONFLICTS.md",
     "frontend/DEPLOYMENT_CHECKLIST.md",
-    "frontend/WORKSPACE_TROUBLESHOOTING.md",
-    "frontend/pnpm-lock.yaml",
-    "frontend/yarn.lock",
+    "frontend/public/sitemap.xml",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

@@ -1,110 +1,71 @@
 {
   "kind": "build_request",
-  "title": "Fix deployment build failure: [NPM_INSTALL_ERROR] across 2 workspace projects",
+  "title": "Serve /sitemap.xml as a static XML file (not SPA route)",
   "priority": "high",
   "requirements": [
     {
-      "id": "REQ-42",
-      "text": "Eliminate mixed package-manager usage across the monorepo/workspaces so the project uses exactly one package manager consistently (npm OR pnpm), with only the corresponding lockfile committed and no conflicting lockfiles present in any workspace.",
-      "target": "both",
+      "id": "REQ-47",
+      "text": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
+      "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-user-1"
+          "msg-6"
         ],
         "quotes": [
-          "Ensure a single package manager is used consistently (npm OR pnpm, not mixed).",
-          "[NPM_INSTALL_ERROR] Scope: all 2 workspace projects"
+          "Creating a real static file named sitemap.xml\nPlacing it inside the public root directory (not inside src, pages, or app routes)\nEnsuring it is served directly by the server, not handled by the frontend router"
         ]
       },
       "acceptanceCriteria": [
-        "Repository contains only one lockfile type across the entire repo (either package-lock.json OR pnpm-lock.yaml), and the other lockfile type is removed everywhere.",
-        "No workspace contains a lockfile that conflicts with the chosen package manager.",
-        "CI/build uses the chosen package manager commands consistently (no mixing npm and pnpm in scripts)."
+        "A file exists at `frontend/public/sitemap.xml`.",
+        "In a production build, requesting `https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns the static file contents (raw XML) and does not render the app shell/layout or the frontend “Not Found” page."
       ]
     },
     {
-      "id": "REQ-43",
-      "text": "Fix workspace configuration so the root workspace definition and each workspace project are valid and installable, and dependency installation succeeds from a clean state.",
-      "target": "both",
+      "id": "REQ-48",
+      "text": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
+      "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-user-1"
+          "msg-6"
         ],
         "quotes": [
-          "If using workspaces: Ensure root package.json properly defines workspaces Ensure each workspace has valid package.json Run a clean install before build."
+          "Ensuring it is accessible at: https://citiviser-g8x.caffeine.xyz/sitemap.xml�\nServing it with Content-Type: application/xml\nReturning HTTP 200"
         ]
       },
       "acceptanceCriteria": [
-        "Root workspace configuration correctly enumerates both workspace projects so the installer recognizes exactly 2 workspaces.",
-        "Each workspace project has a valid package manifest and can be installed as part of the workspace install without errors.",
-        "A clean install from scratch (after deleting node_modules and regenerating the lockfile) completes successfully in the build environment."
+        "`GET https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns HTTP 200.",
+        "Response header `Content-Type` is `application/xml` (or includes `application/xml` with a charset).",
+        "The response body is raw XML (no HTML layout, no SPA router output).",
+        "The endpoint is accessible while logged out (no Internet Identity prompt/redirect)."
       ]
     },
     {
-      "id": "REQ-44",
-      "text": "Set the Node.js runtime version used for build/deploy to an LTS version (18.x or 20.x) and ensure the version requirement is enforced consistently for installs/builds.",
-      "target": "both",
+      "id": "REQ-49",
+      "text": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
+      "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-user-1"
+          "msg-6"
         ],
         "quotes": [
-          "Ensure Node version is set to LTS (18.x or 20.x)."
+          "After fixing, redeploy and verify that /sitemap.xml shows raw XML, not the site layout."
         ]
       },
       "acceptanceCriteria": [
-        "The project specifies a Node.js LTS version (18.x or 20.x) for the build environment (via the repo’s standard mechanism such as engines/.nvmrc/tooling config used by the platform).",
-        "Installs do not fail due to Node version incompatibilities in the deployment environment."
-      ]
-    },
-    {
-      "id": "REQ-45",
-      "text": "Resolve dependency and peer-dependency conflicts causing installation failure by removing unnecessary dependencies and aligning dependency versions across workspaces where required.",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-user-1"
-        ],
-        "quotes": [
-          "Remove unnecessary dependencies.",
-          "Check for peer dependency conflicts and resolve them."
-        ]
-      },
-      "acceptanceCriteria": [
-        "Dependency installation completes without peer-dependency resolution errors in the deployment environment.",
-        "Unneeded or unused dependencies that contribute to conflicts are removed from the relevant package manifests.",
-        "No dependency resolution warnings/errors remain that cause the deployment build to fail."
-      ]
-    },
-    {
-      "id": "REQ-46",
-      "text": "Regenerate lockfile(s) from a clean state (delete node_modules and the lockfile, then run a fresh install) and redeploy; confirm the production build succeeds without [NPM_INSTALL_ERROR].",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-user-1"
-        ],
-        "quotes": [
-          "Clearing and regenerating lockfiles.",
-          "Delete node_modules",
-          "Run a clean install before build.",
-          "After fixing, redeploy and confirm successful build."
-        ]
-      },
-      "acceptanceCriteria": [
-        "A clean install procedure is executed and results in a newly generated lockfile matching the chosen package manager.",
-        "Deployment pipeline/build completes successfully (no [NPM_INSTALL_ERROR]) for all 2 workspace projects.",
-        "The redeployed site loads successfully after the successful build/deploy."
+        "Repository includes an updated checklist/release note entry (or an addition to the existing deployment checklist) with explicit steps to verify `/sitemap.xml` status code, content-type, and body output.",
+        "The documented verification references the exact production URL: `https://citiviser-g8x.caffeine.xyz/sitemap.xml`."
       ]
     }
   ],
   "constraints": [
-    "Do not edit files under frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or anything under frontend/src/components/ui (immutable paths).",
+    "Do not place `sitemap.xml` under `src/` or implement it via a frontend route; it must be a static file in the public root directory.",
+    "Do not modify files under the immutable frontend paths listed in SYSTEM_CONTEXT.",
     "Use English for any user-facing text."
   ],
   "nonGoals": [
-    "Implementing sitemap.xml in this change set (this request is specifically to fix the [NPM_INSTALL_ERROR] build failure).",
-    "Any new product features unrelated to dependency/workspace/build stability."
+    "Automatic or dynamic sitemap generation.",
+    "Adding additional SEO pages, metadata, or structured data beyond making `/sitemap.xml` resolve correctly.",
+    "Backend changes for sitemap serving."
   ],
   "imageRequirements": {
     "required": [],
