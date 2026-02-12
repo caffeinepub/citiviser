@@ -1,40 +1,76 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-12T08:47:35.107Z",
-  "summary": "REQ-47 is implemented by adding a static `frontend/public/sitemap.xml`. REQ-49 is implemented by updating `frontend/DEPLOYMENT_CHECKLIST.md` with explicit verification steps referencing the exact production URL. REQ-48 cannot be confirmed from the diff because there is no evidence of configuration ensuring HTTP 200, `Content-Type: application/xml`, or logged-out accessibility beyond the presence of the static file and the added checklist text.",
+  "generatedAt": "2026-02-12T09:33:05.954Z",
+  "summary": "The diff modifies files outside the allowed scope (backend and repo metadata/docs) and does not show any reversion of dependency/workspace files. It also introduces unrelated product/feature documentation and backend logic changes, which conflicts with the “revert only / restore build stability without dependency changes” request.",
   "missing_requirements": [
     {
-      "id": "REQ-48",
-      "requirement": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
-      "reason": "The diff adds the static XML file and documentation, but shows no deployment/server/static-hosting configuration (or other enforceable mechanism) that guarantees the HTTP status, `Content-Type` header, or unauthenticated accessibility in the deployed environment.",
+      "id": "REQ-53",
+      "requirement": "Revert any changes introduced in the last build attempt to dependency/workspace-related files (including any package.json, pnpm-workspace.yaml, and any lockfiles) so they match the previous known working versions; do not add, remove, or update any dependencies.",
+      "reason": "The diff summary does not show any modifications to dependency/workspace files (package.json / pnpm-workspace.yaml / lockfiles) that would constitute the requested revert; only backend code and documentation/metadata files are shown as modified.",
       "evidence": [
-        "frontend/public/sitemap.xml",
+        "Modified files list contains no package.json, pnpm-workspace.yaml, or lockfiles; shows backend/main.mo, frontend/CLEAN_INSTALL.md, frontend/DEPLOYMENT_CHECKLIST.md, project_state.json"
+      ]
+    },
+    {
+      "id": "REQ-54",
+      "requirement": "If reverting dependency/workspace files causes TypeScript/React compile errors, fix them by modifying only existing React component files under frontend/src (no new files; no changes outside frontend/src).",
+      "reason": "Changes are present outside frontend/src (including backend and markdown/docs). There is also no evidence (in the provided modified file list) of targeted edits to existing React component files under frontend/src to address compile errors.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/CLEAN_INSTALL.md",
+        "frontend/DEPLOYMENT_CHECKLIST.md",
+        "project_state.json",
+        "frontend-file-summaries.txt"
+      ]
+    },
+    {
+      "id": "REQ-55",
+      "requirement": "After the revert, validate and document that package.json matches the previous working version, the lockfile remains unchanged, and the build succeeds without dependency errors; deploy only after a successful npm install.",
+      "reason": "While new/updated docs exist (runbook/checklist), the diff does not provide evidence that verification was actually performed and captured as build/deploy notes for this change (i.e., concrete recorded results), nor evidence that npm install/build were executed successfully.",
+      "evidence": [
+        "frontend/CLEAN_INSTALL.md",
         "frontend/DEPLOYMENT_CHECKLIST.md"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "Updated `project_state.json` project summary / state content unrelated to serving a static `/sitemap.xml`.",
-      "reason": "BuildRequest scope is limited to serving `/sitemap.xml` as a static asset and documenting verification; project-wide state/summary changes are not requested.",
+      "description": "Backend logic/schema changes related to bookings/properties/payments (e.g., new fields/types) in backend/main.mo.",
+      "reason": "The BuildRequest explicitly disallows backend schema/model/API changes and limits code changes (if needed) to existing React component files under frontend/src to restore compile success. Backend modifications are out of scope.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Added/updated operational documentation for clean installs and deployment checklists in frontend workspace.",
+      "reason": "The request is to revert unintended dependency/workspace file changes and restore build stability with minimal necessary changes; it does not ask for new runbooks/checklists, and it constrains modifications to existing React component files in frontend/src if code changes are needed.",
+      "evidence": [
+        "frontend/CLEAN_INSTALL.md",
+        "frontend/DEPLOYMENT_CHECKLIST.md"
+      ]
+    },
+    {
+      "description": "Updates to project-level product scope/feature state metadata (project_state.json).",
+      "reason": "Non-goals include implementing other UI/feature changes beyond what is strictly necessary to restore a successful build; changing project scope metadata is not requested and is outside the allowed change scope.",
       "evidence": [
         "project_state.json"
       ]
     },
     {
-      "description": "Modified `frontend-file-summaries.txt` with many frontend feature descriptions unrelated to the sitemap change.",
-      "reason": "BuildRequest does not ask for updating repository file summaries or implementing/recording other frontend feature work beyond the sitemap static asset and verification documentation.",
+      "description": "Frontend routing/UI feature work referenced in frontend-file-summaries (e.g., TanStack Router routes /listing/$id and /property/$id, header navigation changes, customer browse/details behavior changes).",
+      "reason": "The BuildRequest explicitly states non-goals include homepage redesign or any other UI/feature changes beyond what is strictly necessary to restore a successful build, and constrains code changes to existing React component files only if needed for compile success. The summary indicates substantive UI/routing work not requested (even if the underlying file diffs are not shown here).",
       "evidence": [
         "frontend-file-summaries.txt"
       ]
     }
   ],
-  "confidence": 0.72,
+  "confidence": 0.78,
   "changed_files": [
+    "backend/main.mo",
     "frontend-file-summaries.txt",
+    "frontend/CLEAN_INSTALL.md",
     "frontend/DEPLOYMENT_CHECKLIST.md",
-    "frontend/public/sitemap.xml",
     "project_state.json"
   ]
 }

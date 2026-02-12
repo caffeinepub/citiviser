@@ -2,6 +2,15 @@
 
 This runbook provides a step-by-step procedure for performing a clean install of the frontend workspace. Use this when encountering `[NPM_INSTALL_ERROR]` or other persistent install failures.
 
+## ⚠️ CRITICAL: Dependency File Protection
+
+**BEFORE STARTING ANY INSTALL PROCEDURE:**
+- Do NOT add, remove, or update any dependencies
+- Do NOT modify `package.json` (it is a fixed template file)
+- Do NOT modify workspace configuration files (`.npmrc`, `pnpm-workspace.yaml`)
+- Do NOT change build settings
+- Only modify existing React component files in `frontend/src` if needed for compile fixes
+
 ## When to Use This Runbook
 
 - Build fails with `[NPM_INSTALL_ERROR]`
@@ -25,7 +34,13 @@ This runbook provides a step-by-step procedure for performing a clean install of
    - Navigate to repository root
    - Confirm you're in the correct directory: `ls -la` should show `frontend/` and `backend/` directories
 
+4. **Verify No Dependency File Changes**
+   - Run: `git diff frontend/package.json`
+   - Run: `git diff frontend/package-lock.json` (or applicable lockfile)
+   - Run: `git diff frontend/.npmrc`
+   - **If any changes detected:** Revert them before proceeding
+
 ## Clean Install Procedure
 
-### Step 1: Remove All Node Modules
+### Step 1: Verify Dependency Files Match Working Version
 

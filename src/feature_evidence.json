@@ -2,51 +2,10 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-create-a-real-static-file-named-sitemap-xml-in-the-frontend-public-root-directory-frontend-public-sitemap-xml-so-that-it-is-served-directly-as-a-static-asset-and-not-handled-by-the-tanstack-spa-router-i-e-visiting-sitemap-xml-must-not-render-the-frontend-not-found-page",
-      "featureTitle": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
+      "featureId": "feature-after-the-revert-validate-and-document-that-package-json-matches-the-previous-working-version-the-lockfile-remains-unchanged-and-the-build-succeeds-without-dependency-errors-deploy-only-after-a-successful-npm-install",
+      "featureTitle": "After the revert, validate and document that `package.json` matches the previous working version, the lockfile remains unchanged, and the build succeeds without dependency errors; deploy only after a successful `npm install`.",
       "files": [
-        "frontend/public/sitemap.xml"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0",
-        "stripe@3.0.0",
-        "http-outcalls@3.0.0"
-      ],
-      "testIds": [
-        "REQ-47"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-ensure-the-deployed-sitemap-xml-response-is-served-with-http-200-and-content-type-application-xml-and-is-publicly-accessible-without-authentication-at-https-citiviser-g8x-caffeine-xyz-sitemap-xml",
-      "featureTitle": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
-      "files": [
-        "frontend/public/sitemap.xml"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0",
-        "stripe@3.0.0",
-        "http-outcalls@3.0.0"
-      ],
-      "testIds": [
-        "REQ-48"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-after-implementing-the-static-sitemap-fix-redeploy-and-document-verification-steps-results-that-sitemap-xml-serves-raw-xml-not-the-site-layout-at-https-citiviser-g8x-caffeine-xyz-sitemap-xml-with-http-200-and-content-type-application-xml",
-      "featureTitle": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
-      "files": [
+        "frontend/CLEAN_INSTALL.md",
         "frontend/DEPLOYMENT_CHECKLIST.md"
       ],
       "components": [
@@ -60,7 +19,7 @@
         "http-outcalls@3.0.0"
       ],
       "testIds": [
-        "REQ-49"
+        "REQ-55"
       ],
       "confidence": "high"
     }

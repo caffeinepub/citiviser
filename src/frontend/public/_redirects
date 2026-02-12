@@ -1,0 +1,7 @@
+# Serve static assets directly (robots.txt, sitemap.xml, etc.)
+/robots.txt /robots.txt 200
+/sitemap.xml /sitemap.xml 200
+/assets/* /assets/:splat 200
+
+# SPA fallback: serve index.html for all other routes with 200 status
+/* /index.html 200

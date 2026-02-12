@@ -95,7 +95,7 @@ export default function HomeFeedPage() {
       {/* Ranking Explanation */}
       <div className="mb-6 rounded-lg border border-primary/20 bg-primary/5 p-4">
         <div className="flex items-start gap-3">
-          <Sparkles className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+          <Sparkles className="h-5 w-5 text-primary mt-0.5 shrink-0" />
           <div>
             <h3 className="font-semibold text-foreground mb-1">Smart Recommendations</h3>
             <p className="text-sm text-muted-foreground">
@@ -167,7 +167,7 @@ export default function HomeFeedPage() {
               <PropertyCard
                 key={property.id}
                 property={property}
-                onClick={() => navigate({ to: `/property/${property.id}` })}
+                onClick={() => navigate({ to: `/listing/${property.id}` })}
                 formatPrice={formatPrice}
                 getStatusBadgeVariant={getStatusBadgeVariant}
               />

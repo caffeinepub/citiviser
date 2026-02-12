@@ -1,9 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 23,
+  "projectStateVersion": 27,
   "summary": "Citiviser MVP scope is revised to be customer-facing only (no Partner app), focused on occasion-first discovery, structured pricing transparency, verified trust signals, real availability, instant booking with Stripe, mobile-first premium UI, and SEO infrastructure; bookings do not require confirmation emails.",
   "architectural_notes": [
-    "Stripe is the sole payment method; do not integrate Paytm/PhonePe/Google Pay.",
     "No external AI/LLM services; implement personalization/ranking via heuristic/on-device logic using user behavior + seasonal trends + verification status.",
     "Two distinct interfaces (Customer and Partner) with role-based access after login.",
     "Initial launch scope limited to Delhi inventory; keep architecture scalable for future city expansion.",
@@ -12,7 +11,8 @@
     "Treat all previous code and drafts as deleted/removed before continuing new generation.",
     "Backend APIs should fail gracefully with consistent, user-friendly English errors and safe defaults when state is empty/uninitialized (avoid frontend-breaking failures).",
     "User explicitly requested actual scalability improvements (not just confirmation), to ensure the site handles multiple simultaneous users/high traffic reliably.",
-    "Role assignment must support authenticated user self-assignment (Customer or Partner) via a public self-assignment API; admin-only role assignment should not be used for initial RoleSetup."
+    "Role assignment must support authenticated user self-assignment (Customer or Partner) via a public self-assignment API; admin-only role assignment should not be used for initial RoleSetup.",
+    "robots.txt must include a Sitemap directive pointing to https://citiviser-g8x.caffeine.xyz/sitemap.xml (do not restrict to two-line content)."
   ],
   "known_issues": [
     "Automated build/spec generation previously failed intermittently; proceed with smaller feature-by-feature outputs to reduce processing errors.",
@@ -21,7 +21,9 @@
     "Customer role setup fails immediately after selecting Customer role and pressing Enter: shows \"Failed to set up your role. Please try again.\" with no browser console errors reported.",
     "Login RoleSetup currently fails with: \"Unauthorized: Only admins can assign user roles\"; backend role-assignment endpoint is incorrectly admin-gated instead of allowing authenticated self-assignment.",
     "Deployment/build failing with [NPM_INSTALL_ERROR] affecting all 2 workspace projects; likely mixed package managers/lockfiles, workspace config, Node version, or dependency/peer conflicts.",
-    "Visiting /sitemap.xml renders the frontend “Not Found” page instead of serving a static XML file; needs a real public-root sitemap.xml served directly with Content-Type: application/xml and HTTP 200 after redeploy."
+    "Visiting /sitemap.xml renders the frontend “Not Found” page instead of serving a static XML file; needs a real public-root sitemap.xml served directly with Content-Type: application/xml and HTTP 200 after redeploy.",
+    "Deep-linked SPA routes (e.g., /browse, /listing/:id) may return Not Found / non-200 due to missing index.html fallback routing; must be fixed without breaking static assets like /robots.txt and /sitemap.xml.",
+    "Last build attempt may have unintentionally modified package.json/workspace/lockfiles; requires revert to last known working versions to unblock installs/builds."
   ],
   "isFixRequest": true,
   "existing_features": [
@@ -304,6 +306,38 @@
         "REQ-49"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-update-the-tanstack-router-route-definitions-so-the-public-routes-requested-by-the-user-resolve-to-the-correct-page-components-including-supporting-the-deep-link-url-pattern-listing-id-for-property-details-while-preserving-the-existing-property-id-route-for-backward-compatibility-specifically-ensure-renders-the-home-page-component-ensure-browse-renders-the-browse-listings-page-component-add-a-new-details-route-for-listing-id-that-renders-the-same-propertydetailspage-as-the-existing-property-id-route-ensure-any-internal-navigation-that-should-point-to-the-public-details-route-uses-listing-id-do-not-break-existing-links-that-still-use-property-id",
+      "title": "Update the TanStack Router route definitions so the public routes requested by the user resolve to the correct page components, including supporting the deep-link URL pattern `/listing/:id` for property details while preserving the existing `/property/$id` route for backward compatibility.\n\nSpecifically:\n- Ensure `/` renders the Home page component.\n- Ensure `/browse` renders the Browse listings page component.\n- Add a new details route for `/listing/$id` that renders the same PropertyDetailsPage as the existing `/property/$id` route.\n- Ensure any internal navigation that should point to the public details route uses `/listing/$id` (do not break existing links that still use `/property/$id`).",
+      "reqIds": [
+        "REQ-50"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-configure-spa-fallback-behavior-in-the-deployed-frontend-hosting-so-that-deep-linked-frontend-routes-return-http-200-and-serve-index-html-spa-entry-for-valid-client-side-routes-instead-of-returning-a-server-side-not-found-the-fallback-must-not-intercept-true-static-assets-it-must-allow-direct-static-file-access-for-robots-txt-and-sitemap-xml-and-other-files-in-frontend-public",
+      "title": "Configure SPA fallback behavior in the deployed frontend hosting so that deep-linked frontend routes return HTTP 200 and serve `index.html` (SPA entry) for valid client-side routes, instead of returning a server-side Not Found.\n\nThe fallback must not intercept true static assets; it must allow direct static-file access for `/robots.txt` and `/sitemap.xml` (and other files in `frontend/public`).",
+      "reqIds": [
+        "REQ-51"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-robots-txt-to-include-the-sitemap-url-directive-exactly-as-provided-by-the-user-ensuring-the-deployed-robots-txt-content-is-exactly-these-three-lines-no-extra-whitespace-only-lines-user-agent-allow-sitemap-https-citiviser-g8x-caffeine-xyz-sitemap-xml-apply-this-update-to-the-source-of-truth-static-asset-file-at-frontend-public-robots-txt-and-ensure-there-is-no-conflicting-robots-txt-copy-elsewhere-in-the-repo-build-output-that-would-cause-different-content-to-be-served-in-production",
+      "title": "Update robots.txt to include the sitemap URL directive exactly as provided by the user, ensuring the deployed `/robots.txt` content is exactly these three lines (no extra whitespace-only lines):\n\nUser-agent: *\nAllow: /\nSitemap: https://citiviser-g8x.caffeine.xyz/sitemap.xml\n\nApply this update to the source-of-truth static asset file at `frontend/public/robots.txt` and ensure there is no conflicting robots.txt copy elsewhere in the repo/build output that would cause different content to be served in production.",
+      "reqIds": [
+        "REQ-52"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-after-the-revert-validate-and-document-that-package-json-matches-the-previous-working-version-the-lockfile-remains-unchanged-and-the-build-succeeds-without-dependency-errors-deploy-only-after-a-successful-npm-install",
+      "title": "After the revert, validate and document that `package.json` matches the previous working version, the lockfile remains unchanged, and the build succeeds without dependency errors; deploy only after a successful `npm install`.",
+      "reqIds": [
+        "REQ-55"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -518,12 +552,6 @@
       "status": "pending"
     },
     {
-      "id": "AR-39",
-      "summary": "Create, deploy, and verify a root-level robots.txt served publicly at /robots.txt (HTTP 200, no auth) with exact content: \"User-agent: * Allow: /\"",
-      "reqIds": [],
-      "status": "pending"
-    },
-    {
       "id": "AR-40",
       "summary": "Create, deploy, and verify a root-level sitemap.xml served publicly at /sitemap.xml (HTTP 200, Content-Type: application/xml, included in prod build) including homepage, listings, dynamic listing URLs (auto-generated), and public footer pages (blog/about/privacy/terms/security/contact).",
       "reqIds": [],
@@ -533,6 +561,34 @@
       "id": "AR-41",
       "summary": "Fix deployment build failure [NPM_INSTALL_ERROR] across both workspace projects by standardizing on a single package manager, regenerating lockfiles, ensuring Node LTS (18/20), resolving peer dependency/workspace config issues, and performing a clean install before redeploy.",
       "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-42",
+      "summary": "Fix frontend routing & hosting config so public SPA routes (/, /browse, /listing/:id) render correct components on deep links with HTTP 200 via index.html fallback, while keeping static assets (/robots.txt, /sitemap.xml) directly accessible; update robots.txt to include Sitemap URL directive.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-43",
+      "summary": "Revert any recent changes to package.json, pnpm-workspace.yaml, and lockfiles from the last build attempt; do not add/remove/update dependencies or alter workspace/build settings; only modify existing frontend React component files; ensure npm install/build succeeds before deploying.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-44",
+      "summary": "Revert any changes introduced in the last build attempt to dependency/workspace-related files (including any `package.json`, `pnpm-workspace.yaml`, and any lockfiles) so they match the previous known working versions; do not add, remove, or update any dependencies.",
+      "reqIds": [
+        "REQ-53"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-45",
+      "summary": "Do not change workspace configuration or build settings, and do not install any new packages; if reverting dependency/workspace files causes TypeScript/React compile errors, fix them by modifying only existing React component files under `frontend/src` (no new files).",
+      "reqIds": [
+        "REQ-54"
+      ],
       "status": "pending"
     }
   ],

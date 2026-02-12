@@ -237,6 +237,14 @@ const browseRoute = createRoute({
   component: BrowseListingsPage,
 });
 
+// New public listing route (preferred)
+const listingDetailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/listing/$id',
+  component: PropertyDetailsPage,
+});
+
+// Legacy property route (backward compatible)
 const propertyDetailsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/property/$id',
@@ -290,6 +298,7 @@ const routeTree = rootRoute.addChildren([
   roleSetupRoute,
   feedRoute,
   browseRoute,
+  listingDetailsRoute,
   propertyDetailsRoute,
   bookingConfirmationRoute,
   paymentSuccessRoute,

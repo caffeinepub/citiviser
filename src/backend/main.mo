@@ -280,7 +280,6 @@ actor {
         property.price := price;
         property.description := description;
         property.location := location;
-        property.images := images.sliceToArray(0, if (images.size() > 5) { 5 } else { images.size() });
       };
       case (null) { Runtime.trap("Property not found") };
     };

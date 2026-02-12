@@ -1,57 +1,59 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-12T08:47:35.111Z",
+  "generatedAt": "2026-02-12T09:33:05.958Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
     "total": 3,
-    "implemented": 3,
+    "implemented": 1,
     "items": [
       {
-        "id": "REQ-47",
-        "summary": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
-        "status": "implemented",
+        "id": "REQ-53",
+        "summary": "Revert any changes introduced in the last build attempt to dependency/workspace-related files (including any `package.json`, `pnpm-workspace.yaml`, and any lockfiles) so they match the previous known working versions; do not add, remove, or update any dependencies.",
+        "status": "missing",
         "plannedFiles": [
-          "frontend/public/sitemap.xml"
+          "frontend/yarn.lock",
+          "frontend/pnpm-lock.yaml",
+          "frontend/.npmrc"
         ],
-        "matchedFiles": [
-          "frontend/public/sitemap.xml"
-        ]
+        "matchedFiles": []
       },
       {
-        "id": "REQ-48",
-        "summary": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
-        "status": "implemented",
+        "id": "REQ-54",
+        "summary": "Do not change workspace configuration or build settings, and do not install any new packages; if reverting dependency/workspace files causes TypeScript/React compile errors, fix them by modifying only existing React component files under `frontend/src` (no new files).",
+        "status": "missing",
         "plannedFiles": [
-          "frontend/public/sitemap.xml"
+          "frontend/src/components/Header.tsx",
+          "frontend/src/App.tsx"
         ],
-        "matchedFiles": [
-          "frontend/public/sitemap.xml"
-        ]
+        "matchedFiles": []
       },
       {
-        "id": "REQ-49",
-        "summary": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
+        "id": "REQ-55",
+        "summary": "After the revert, validate and document that `package.json` matches the previous working version, the lockfile remains unchanged, and the build succeeds without dependency errors; deploy only after a successful `npm install`.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md"
+          "frontend/DEPLOYMENT_CHECKLIST.md",
+          "frontend/CLEAN_INSTALL.md"
         ],
         "matchedFiles": [
-          "frontend/DEPLOYMENT_CHECKLIST.md"
+          "frontend/DEPLOYMENT_CHECKLIST.md",
+          "frontend/CLEAN_INSTALL.md"
         ]
       }
     ]
   },
   "changedFiles": [
+    "backend/main.mo",
     "build-request.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
+    "frontend/CLEAN_INSTALL.md",
     "frontend/DEPLOYMENT_CHECKLIST.md",
-    "frontend/public/sitemap.xml",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

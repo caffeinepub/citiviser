@@ -1,71 +1,74 @@
 {
   "kind": "build_request",
-  "title": "Serve /sitemap.xml as a static XML file (not SPA route)",
+  "title": "Revert unintended dependency/workspace file changes and restore build stability (no dependency changes)",
   "priority": "high",
   "requirements": [
     {
-      "id": "REQ-47",
-      "text": "Create a real static file named `sitemap.xml` in the frontend public root directory (`frontend/public/sitemap.xml`) so that it is served directly as a static asset and not handled by the TanStack/SPA router (i.e., visiting `/sitemap.xml` must not render the frontend Not Found page).",
-      "target": "frontend",
+      "id": "REQ-53",
+      "text": "Revert any changes introduced in the last build attempt to dependency/workspace-related files (including any `package.json`, `pnpm-workspace.yaml`, and any lockfiles) so they match the previous known working versions; do not add, remove, or update any dependencies.",
+      "target": "both",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-1"
         ],
         "quotes": [
-          "Creating a real static file named sitemap.xml\nPlacing it inside the public root directory (not inside src, pages, or app routes)\nEnsuring it is served directly by the server, not handled by the frontend router"
+          "Revert any package.json, pnpm-workspace.yaml, or lockfile changes made in the last build attempt.\nDo not add, remove, or update any dependencies."
         ]
       },
       "acceptanceCriteria": [
-        "A file exists at `frontend/public/sitemap.xml`.",
-        "In a production build, requesting `https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns the static file contents (raw XML) and does not render the app shell/layout or the frontend “Not Found” page."
+        "`git diff` (or equivalent repo diff) shows no changes to any dependency/workspace files compared to the last known working revision (including `package.json`, `pnpm-workspace.yaml`, and lockfiles).",
+        "No dependency versions are changed as part of this revert (no adds/removes/updates)."
       ]
     },
     {
-      "id": "REQ-48",
-      "text": "Ensure the deployed `/sitemap.xml` response is served with HTTP 200 and `Content-Type: application/xml`, and is publicly accessible without authentication at `https://citiviser-g8x.caffeine.xyz/sitemap.xml`.",
+      "id": "REQ-54",
+      "text": "Do not change workspace configuration or build settings, and do not install any new packages; if reverting dependency/workspace files causes TypeScript/React compile errors, fix them by modifying only existing React component files under `frontend/src` (no new files).",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-1"
         ],
         "quotes": [
-          "Ensuring it is accessible at: https://citiviser-g8x.caffeine.xyz/sitemap.xml�\nServing it with Content-Type: application/xml\nReturning HTTP 200"
+          "Only modify existing React component files inside the frontend source directory.\nDo not install new packages. Do not change workspace configuration. Do not modify build settings."
         ]
       },
       "acceptanceCriteria": [
-        "`GET https://citiviser-g8x.caffeine.xyz/sitemap.xml` returns HTTP 200.",
-        "Response header `Content-Type` is `application/xml` (or includes `application/xml` with a charset).",
-        "The response body is raw XML (no HTML layout, no SPA router output).",
-        "The endpoint is accessible while logged out (no Internet Identity prompt/redirect)."
+        "No changes are made to workspace/build configuration files beyond the required revert to the prior working state.",
+        "Any code changes to resolve build issues are limited to edits within existing React component files in `frontend/src` (no new files; no changes outside `frontend/src`).",
+        "Project compiles successfully (no TypeScript errors) after the revert and any necessary component-only fixes."
       ]
     },
     {
-      "id": "REQ-49",
-      "text": "After implementing the static sitemap fix, redeploy and document verification steps/results that `/sitemap.xml` serves raw XML (not the site layout) at `https://citiviser-g8x.caffeine.xyz/sitemap.xml` with HTTP 200 and `Content-Type: application/xml`.",
-      "target": "frontend",
+      "id": "REQ-55",
+      "text": "After the revert, validate and document that `package.json` matches the previous working version, the lockfile remains unchanged, and the build succeeds without dependency errors; deploy only after a successful `npm install`.",
+      "target": "unknown",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-1"
         ],
         "quotes": [
-          "After fixing, redeploy and verify that /sitemap.xml shows raw XML, not the site layout."
+          "After reverting, confirm that:\npackage.json matches previous working version\nlockfile remains unchanged\nBuild succeeds without dependency errors\nDeploy only after successful npm install."
         ]
       },
       "acceptanceCriteria": [
-        "Repository includes an updated checklist/release note entry (or an addition to the existing deployment checklist) with explicit steps to verify `/sitemap.xml` status code, content-type, and body output.",
-        "The documented verification references the exact production URL: `https://citiviser-g8x.caffeine.xyz/sitemap.xml`."
+        "Verification is performed and captured in build/deploy notes (English): (1) `package.json` matches the previous working version, (2) lockfile is unchanged from the previous working version, (3) build succeeds without dependency-related errors.",
+        "`npm install` completes successfully before any deployment is attempted.",
+        "Deployment is performed only after the successful install + build verification steps pass."
       ]
     }
   ],
   "constraints": [
-    "Do not place `sitemap.xml` under `src/` or implement it via a frontend route; it must be a static file in the public root directory.",
-    "Do not modify files under the immutable frontend paths listed in SYSTEM_CONTEXT.",
+    "Do not add, remove, or update any dependencies.",
+    "Do not install new packages.",
+    "Do not change workspace configuration.",
+    "Do not modify build settings.",
+    "Only modify existing React component files inside `frontend/src` if code changes are needed to restore compile success.",
     "Use English for any user-facing text."
   ],
   "nonGoals": [
-    "Automatic or dynamic sitemap generation.",
-    "Adding additional SEO pages, metadata, or structured data beyond making `/sitemap.xml` resolve correctly.",
-    "Backend changes for sitemap serving."
+    "Implementing the previously requested homepage redesign or any other UI/feature changes beyond what is strictly necessary to restore a successful build.",
+    "Any backend schema/model/API changes.",
+    "Any routing changes, SEO changes, or partner/customer flow changes."
   ],
   "imageRequirements": {
     "required": [],

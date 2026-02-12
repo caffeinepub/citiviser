@@ -9,12 +9,16 @@ import BookingFlow from '../../features/bookings/components/BookingFlow';
 import { useLocalInteractions } from '../../features/feed/useLocalInteractions';
 
 export default function PropertyDetailsPage() {
-  const { id } = useParams({ from: '/property/$id' });
   const navigate = useNavigate();
   const { identity } = useInternetIdentity();
-  const { data: property, isLoading, isError, error } = useGetPropertyById(id);
-  const [showBookingFlow, setShowBookingFlow] = useState(false);
   const { recordView } = useLocalInteractions();
+  
+  // Get params from current route - TanStack Router will provide the correct params
+  const params = useParams({ strict: false });
+  const id = params.id as string | undefined;
+
+  const { data: property, isLoading, isError, error } = useGetPropertyById(id || '');
+  const [showBookingFlow, setShowBookingFlow] = useState(false);
 
   // Record view when property loads
   useEffect(() => {
@@ -158,37 +162,51 @@ export default function PropertyDetailsPage() {
               </div>
             </div>
 
-            <div className="border-t border-border pt-6">
+            <div className="mb-6">
               <h2 className="mb-3 text-xl font-semibold text-foreground">Description</h2>
-              <p className="whitespace-pre-wrap text-muted-foreground">{property.description}</p>
+              <p className="text-muted-foreground leading-relaxed">{property.description}</p>
             </div>
 
-            {property.location.coordinates && (
-              <div className="mt-6 border-t border-border pt-6">
-                <h2 className="mb-3 text-xl font-semibold text-foreground">Location Details</h2>
-                <div className="grid gap-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Type:</span>
-                    <span className="font-medium text-foreground">{property.location._type}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Coordinates:</span>
-                    <span className="font-medium text-foreground">
-                      {property.location.coordinates.lat.toFixed(6)}, {property.location.coordinates.long.toFixed(6)}
-                    </span>
-                  </div>
+            <div className="mb-6">
+              <h2 className="mb-3 text-xl font-semibold text-foreground">Location Details</h2>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground">Type:</span>
+                  <span className="text-muted-foreground">{property.location._type}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground">City:</span>
+                  <span className="text-muted-foreground">{property.location.city}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground">Country:</span>
+                  <span className="text-muted-foreground">{property.location.country}</span>
                 </div>
               </div>
-            )}
+            </div>
+
+            <div>
+              <h2 className="mb-3 text-xl font-semibold text-foreground">Verification Status</h2>
+              <div className="rounded-lg border border-border bg-muted p-4">
+                <div className="mb-2 flex items-center gap-2">
+                  <Badge variant={getStatusBadgeVariant(property.status.status)}>
+                    {property.status.status}
+                  </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    {formatDate(property.status.timestamp)}
+                  </span>
+                </div>
+                <p className="text-sm text-muted-foreground">{property.status.comments}</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Sidebar */}
+        {/* Booking Sidebar */}
         <div className="lg:col-span-1">
-          <div className="sticky top-20 rounded-lg border border-border bg-card p-6">
+          <div className="sticky top-8 rounded-lg border border-border bg-card p-6">
             <div className="mb-6">
-              <div className="mb-2 text-sm text-muted-foreground">Price</div>
-              <div className="flex items-baseline gap-2">
+              <div className="mb-2 flex items-baseline gap-2">
                 <div className="flex items-center gap-1 text-3xl font-bold text-primary">
                   <IndianRupee className="h-6 w-6" />
                   <span>{formatPrice(property.price.amount, property.price.currency)}</span>
@@ -197,49 +215,48 @@ export default function PropertyDetailsPage() {
                   per {property._type === 'stay' ? 'night' : 'event'}
                 </span>
               </div>
+              <p className="text-sm text-muted-foreground">
+                {property.price.currency} currency
+              </p>
             </div>
 
             {identity ? (
               <button
                 onClick={() => setShowBookingFlow(true)}
-                className="mb-4 w-full rounded-md bg-primary px-4 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                className="w-full rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Book Now
               </button>
             ) : (
-              <div className="mb-4 rounded-md border border-border bg-muted p-4 text-center">
-                <p className="text-sm text-muted-foreground mb-2">
-                  Please sign in to book this property
+              <div className="rounded-lg border border-border bg-muted p-4 text-center">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Sign in to book this property
                 </p>
                 <button
                   onClick={() => navigate({ to: '/' })}
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="w-full rounded-full bg-primary px-6 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Sign In
                 </button>
               </div>
             )}
 
-            <div className="rounded-lg bg-muted p-4">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">Verification Status</h3>
-              <p className="mb-2 text-sm text-muted-foreground">{property.status.comments}</p>
-              <p className="text-xs text-muted-foreground">
-                Updated {formatDate(property.status.timestamp)}
-              </p>
-            </div>
-
-            <div className="mt-6 border-t border-border pt-6">
-              <h3 className="mb-3 text-sm font-semibold text-foreground">Property Details</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Property ID:</span>
-                  <span className="font-mono text-xs text-foreground">{property.id.slice(0, 8)}...</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Last Updated:</span>
-                  <span className="text-foreground">{formatDate(property.updatedAt)}</span>
-                </div>
-              </div>
+            <div className="mt-6 space-y-3 border-t border-border pt-6">
+              <h3 className="font-semibold text-foreground">Property Highlights</h3>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0"></span>
+                  <span>Verified {property.status.status === 'verified' ? '✓' : 'status pending'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0"></span>
+                  <span>Located in {property.location.city}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0"></span>
+                  <span>Perfect for {property._type === 'stay' ? 'stays' : 'events'}</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -247,10 +264,7 @@ export default function PropertyDetailsPage() {
 
       {/* Booking Flow Dialog */}
       {showBookingFlow && property && (
-        <BookingFlow
-          property={property}
-          onClose={() => setShowBookingFlow(false)}
-        />
+        <BookingFlow property={property} onClose={() => setShowBookingFlow(false)} />
       )}
     </div>
   );

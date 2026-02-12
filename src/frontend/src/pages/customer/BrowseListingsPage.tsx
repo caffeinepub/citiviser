@@ -217,7 +217,7 @@ export default function BrowseListingsPage() {
               <PropertyCard
                 key={property.id}
                 property={property}
-                onClick={() => navigate({ to: `/property/${property.id}` })}
+                onClick={() => navigate({ to: `/listing/${property.id}` })}
                 formatPrice={formatPrice}
                 getStatusBadgeVariant={getStatusBadgeVariant}
               />

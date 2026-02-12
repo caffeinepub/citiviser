@@ -2,145 +2,102 @@
 
 ## Pre-Deployment Requirements
 
-### Node.js Version Verification
-Before running any install or build commands:
+### 1. Dependency/Workspace File Verification (CRITICAL)
+- [ ] **Verify `package.json` matches the previous working version exactly**
+  - Run `git diff frontend/package.json` to confirm no changes
+  - No dependency adds, removes, or version updates
+- [ ] **Verify lockfile is unchanged from the previous working version**
+  - Run `git diff frontend/package-lock.json` (or `pnpm-lock.yaml` if applicable)
+  - Lockfile must match the last known working revision exactly
+- [ ] **Verify workspace configuration files are unchanged**
+  - Check `.npmrc` matches template version
+  - Check `pnpm-workspace.yaml` if applicable
+  - No build setting changes beyond required reverts
 
-1. **Check Node.js Version**
-   - Required: Node.js LTS (18.x or 20.x)
-   - Run: `node --version`
-   - If using nvm: `nvm use` (reads from `.nvmrc`)
-   - Confirm version matches LTS requirement
+### 2. Node.js Version
+- [ ] Verify Node.js version matches `.nvmrc` (v20.x LTS)
+- [ ] Run `node --version` to confirm
+- [ ] If mismatch, run `nvm use` or `nvm install` (if using nvm)
 
-2. **Package Manager Consistency**
-   - This project uses **npm** exclusively
-   - Verify no conflicting lockfiles exist:
-     - ✅ `package-lock.json` should exist (npm)
-     - ❌ `pnpm-lock.yaml` should NOT exist
-     - ❌ `yarn.lock` should NOT exist
-   - If conflicting lockfiles found, delete them before proceeding
+### 3. Package Manager Consistency
+- [ ] Confirm npm is the only package manager used (enforced by `.npmrc`)
+- [ ] Verify no `yarn.lock` or `pnpm-lock.yaml` files exist (unless pnpm is the designated manager)
+- [ ] Check `package-lock.json` is present and up-to-date
 
-### Workspace Integrity Verification
+### 4. Clean Install Verification
+- [ ] **Run `npm install` from workspace root and verify success**
+  - Install must complete without errors
+  - No peer dependency conflicts
+  - All dependencies resolve correctly
+- [ ] **Build must succeed without dependency-related errors**
+  - Run `npm run build` or equivalent
+  - No TypeScript compilation errors
+  - No missing module errors
 
-Before deployment, verify the workspace is correctly configured:
+### 5. Dependency Resolution
+- [ ] Check for any conflicting peer dependencies
+- [ ] Review `DEPENDENCY_CONFLICTS.md` if conflicts exist
+- [ ] Ensure React, TypeScript, and Radix UI versions align
 
-1. **Root Workspace Configuration**
-   - Confirm root `package.json` properly defines workspaces
-   - Both workspace projects (backend + frontend) should be enumerated
-   - Run from repo root: `npm ls --workspaces` to verify 2 workspaces recognized
+## Deployment Gate
 
-2. **Frontend Workspace Validation**
-   - Confirm `frontend/package.json` is valid JSON
-   - Confirm all dependencies are properly declared
-   - No peer dependency conflicts should exist
-
-3. **Clean Install Test**
-   - From repo root, delete `node_modules` directories
-   - Delete `package-lock.json` (will be regenerated)
-   - Run: `npm install`
-   - Verify: Install completes without errors
-   - Verify: Both workspaces install successfully
-
-### Dependency Resolution
-
-1. **Peer Dependency Check**
-   - Run: `npm install` and check for peer dependency warnings
-   - Resolve any blocking peer dependency errors
-   - Remove unused dependencies that contribute to conflicts
-
-2. **Unused Dependencies**
-   - Review `frontend/package.json` for unused packages
-   - Remove any dependencies not actively used in the codebase
-   - This reduces potential for version conflicts
+**DEPLOYMENT MUST ONLY PROCEED AFTER:**
+1. ✅ `package.json` matches previous working version (verified via git diff)
+2. ✅ Lockfile is unchanged from previous working version (verified via git diff)
+3. ✅ `npm install` completes successfully with no errors
+4. ✅ Build succeeds without dependency-related errors
+5. ✅ All pre-deployment checks above pass
 
 ## Post-Deployment Verification
 
-### robots.txt Verification
+### 1. Static Assets
+- [ ] Verify `/robots.txt` returns HTTP 200 with correct content:
+  ```
+  User-agent: *
+  Allow: /
+  Sitemap: https://citiviser-g8x.caffeine.xyz/sitemap.xml
+  ```
+- [ ] Verify `/sitemap.xml` returns HTTP 200 with XML content (not HTML)
+- [ ] Confirm static assets are served directly (not through SPA router)
 
-After each deployment to production, verify the following:
+### 2. SPA Deep Links
+- [ ] Test direct navigation to `/browse` returns HTTP 200 and renders Browse page
+- [ ] Test direct navigation to `/listing/<id>` returns HTTP 200 and renders Property details
+- [ ] Test direct navigation to `/property/<id>` returns HTTP 200 (backward compatibility)
+- [ ] Verify browser refresh on any route maintains correct page state
 
-1. **HTTP Status Check**
-   - Visit: https://citiviser-g8x.caffeine.xyz/robots.txt
-   - Confirm: HTTP 200 status returned
-   - Confirm: No authentication required (test while logged out)
+### 3. Routing
+- [ ] Verify `/` renders Home page (not 404)
+- [ ] Verify `/browse` renders Browse listings page
+- [ ] Verify `/listing/<id>` renders Property details page
+- [ ] Verify `/property/<id>` still works (backward compatible)
+- [ ] Test internal navigation between pages works correctly
 
-2. **Content Verification**
-   - The response must display exactly:
-     ```
-     User-agent: *
-     Allow: /
-     ```
-   - No additional directives should be present
-   - Content-Type should be `text/plain` or equivalent
+### 4. Build Success
+- [ ] Confirm build completes without errors
+- [ ] Check for any TypeScript compilation warnings
+- [ ] Verify all routes are properly wired in router configuration
 
-3. **Accessibility Check**
-   - Open an incognito/private browser window
-   - Navigate to https://citiviser-g8x.caffeine.xyz/robots.txt
-   - Confirm the file loads without requiring Internet Identity login
-   - Confirm no redirect to authentication page occurs
+## Troubleshooting
 
-### sitemap.xml Verification
+If deployment fails:
+1. **First, verify no dependency/workspace file changes were made**
+   - Run `git diff` on `package.json`, lockfiles, `.npmrc`, `pnpm-workspace.yaml`
+   - Revert any unintended changes immediately
+2. Review `WORKSPACE_TROUBLESHOOTING.md` for common install issues
+3. Check `DEPENDENCY_CONFLICTS.md` for peer dependency resolution
+4. Follow `CLEAN_INSTALL.md` for complete workspace reset if needed
+5. Verify Node.js version matches `.nvmrc` exactly
 
-After each deployment to production, verify the following:
+## Success Criteria
 
-1. **HTTP Status Check**
-   - Visit: https://citiviser-g8x.caffeine.xyz/sitemap.xml
-   - Confirm: HTTP 200 status returned
-   - Confirm: No authentication required (test while logged out)
-
-2. **Content Verification**
-   - The response must display raw XML (not HTML layout or "Not Found" page)
-   - Content-Type should be `application/xml` (or `application/xml; charset=utf-8`)
-   - XML structure should include:
-     - XML declaration: `<?xml version="1.0" encoding="UTF-8"?>`
-     - Root element: `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`
-     - URL entries with `<loc>`, `<lastmod>`, `<changefreq>`, `<priority>` elements
-
-3. **Accessibility Check**
-   - Open an incognito/private browser window
-   - Navigate to https://citiviser-g8x.caffeine.xyz/sitemap.xml
-   - Confirm the file loads without requiring Internet Identity login
-   - Confirm no redirect to authentication page occurs
-   - Confirm the browser displays raw XML (not the SPA router output)
-
-### Build Success Verification
-
-After fixing [NPM_INSTALL_ERROR]:
-
-1. **Build Completion**
-   - Confirm deployment pipeline completes without errors
-   - No `[NPM_INSTALL_ERROR]` messages in build logs
-   - All 2 workspace projects install successfully
-
-2. **Site Accessibility**
-   - Visit the deployed site URL
-   - Confirm the site loads successfully
-   - Test key user flows (login, browse properties, etc.)
-
-### Verification Steps
-
-- [ ] Node.js version is LTS (18.x or 20.x)
-- [ ] Only npm lockfile exists (no pnpm/yarn lockfiles)
-- [ ] Root workspace recognizes exactly 2 projects
-- [ ] Clean install completes without errors
-- [ ] No peer dependency resolution errors
-- [ ] Build completes successfully (no [NPM_INSTALL_ERROR])
-- [ ] Deployed site loads successfully
-- [ ] robots.txt returns HTTP 200
-- [ ] robots.txt accessible without authentication
-- [ ] Content matches exactly (2 lines, no extra whitespace)
-- [ ] Served as plain text
-- [ ] No redirect to login page
-- [ ] sitemap.xml returns HTTP 200
-- [ ] sitemap.xml accessible without authentication
-- [ ] sitemap.xml displays raw XML (not SPA layout)
-- [ ] sitemap.xml served with Content-Type: application/xml
-- [ ] No redirect to login page for sitemap.xml
-
-### Notes
-
-- The robots.txt file is served as a static asset from `frontend/public/robots.txt`
-- The sitemap.xml file is served as a static asset from `frontend/public/sitemap.xml`
-- Vite automatically copies files from the `public` directory to the build output root
-- Both files are publicly accessible and do not go through the SPA router or authentication layer
-- Always use npm commands consistently (never mix with pnpm or yarn)
-- When [NPM_INSTALL_ERROR] occurs, follow the clean install procedure in `CLEAN_INSTALL.md`
+Deployment is successful when:
+- [ ] **All dependency/workspace files match previous working version (no changes)**
+- [ ] **`npm install` completed successfully**
+- [ ] **Build completed without dependency-related errors**
+- [ ] All pre-deployment checks pass
+- [ ] Build completes without errors
+- [ ] All post-deployment verification steps pass
+- [ ] Static assets are accessible
+- [ ] Deep links return HTTP 200
+- [ ] SPA routing works correctly
