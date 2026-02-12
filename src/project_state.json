@@ -1,0 +1,518 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 21,
+  "summary": "Citiviser MVP scope is revised to be customer-facing only (no Partner app), focused on occasion-first discovery, structured pricing transparency, verified trust signals, real availability, instant booking with Stripe, mobile-first premium UI, and SEO infrastructure; bookings do not require confirmation emails.",
+  "architectural_notes": [
+    "Stripe is the sole payment method; do not integrate Paytm/PhonePe/Google Pay.",
+    "No external AI/LLM services; implement personalization/ranking via heuristic/on-device logic using user behavior + seasonal trends + verification status.",
+    "Two distinct interfaces (Customer and Partner) with role-based access after login.",
+    "Initial launch scope limited to Delhi inventory; keep architecture scalable for future city expansion.",
+    "Work will be produced feature-by-feature to reduce generation/build errors; start with Property Listing + database schema.",
+    "User requested a full fresh rebuild of the entire Citiviser MVP from scratch and to remove/delete all existing code before rebuilding.",
+    "Treat all previous code and drafts as deleted/removed before continuing new generation.",
+    "Backend APIs should fail gracefully with consistent, user-friendly English errors and safe defaults when state is empty/uninitialized (avoid frontend-breaking failures).",
+    "User explicitly requested actual scalability improvements (not just confirmation), to ensure the site handles multiple simultaneous users/high traffic reliably.",
+    "Role assignment must support authenticated user self-assignment (Customer or Partner) via a public self-assignment API; admin-only role assignment should not be used for initial RoleSetup."
+  ],
+  "known_issues": [
+    "Automated build/spec generation previously failed intermittently; proceed with smaller feature-by-feature outputs to reduce processing errors.",
+    "Full MVP rebuild generation attempt failed once with an AI/spec generation error; may require smaller incremental generation to avoid failures.",
+    "Public listing call failed because target canister was stopped (IC0508 reject code 5) when calling listPropertiesPublic; requires deploy/runtime fix plus graceful handling in code.",
+    "Customer role setup fails immediately after selecting Customer role and pressing Enter: shows \"Failed to set up your role. Please try again.\" with no browser console errors reported.",
+    "Login RoleSetup currently fails with: \"Unauthorized: Only admins can assign user roles\"; backend role-assignment endpoint is incorrectly admin-gated instead of allowing authenticated self-assignment.",
+    "Deployment/build failing with [NPM_INSTALL_ERROR] affecting all 2 workspace projects; likely mixed package managers/lockfiles, workspace config, Node version, or dependency/peer conflicts."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-build-the-partner-frontend-property-listing-feature-a-partner-only-section-that-includes-1-a-my-properties-list-view-and-2-a-create-edit-property-form-with-fields-matching-the-backend-schema-type-stay-event-sub-type-delhi-location-fields-description-price-images-and-any-availability-summary-flags-included-in-mvp",
+      "title": "Build the Partner frontend Property Listing feature: a Partner-only section that includes (1) a “My Properties” list view and (2) a “Create/Edit Property” form with fields matching the backend schema (type stay/event, sub-type, Delhi location fields, description, price, images, and any availability summary/flags included in MVP).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-basic-role-based-access-handling-for-the-partner-listing-screens-using-internet-identity-authentication-already-present-in-the-template-require-sign-in-to-access-partner-pages-and-prevent-non-partner-users-from-accessing-the-listing-screens-show-an-english-message-and-or-redirect-include-a-minimal-ui-affordance-to-set-confirm-a-user-role-customer-vs-partner-for-first-time-users-if-no-role-exists-yet",
+      "title": "Add basic role-based access handling for the Partner listing screens using Internet Identity authentication already present in the template: require sign-in to access Partner pages, and prevent non-partner users from accessing the listing screens (show an English message and/or redirect). Include a minimal UI affordance to set/confirm a user role (customer vs partner) for first-time users if no role exists yet.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-coherent-visual-theme-across-the-new-partner-listing-ui-using-the-brand-colors-blue-orange-and-white-with-a-mobile-first-responsive-layout-consistent-typography-and-clean-form-styling-keep-the-design-consistent-across-list-and-form-screens",
+      "title": "Apply a coherent visual theme across the new Partner listing UI using the brand colors Blue, Orange, and White with a mobile-first responsive layout, consistent typography, and clean form styling. Keep the design consistent across list and form screens.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-current-landing-home-experience-with-a-clean-citiviser-mvp-entry-flow-that-does-not-show-the-confusing-complete-your-profile-setup-state-from-the-screenshot-and-instead-provides-clear-role-based-next-steps-after-login-customer-vs-partner",
+      "title": "Replace the current landing/home experience with a clean Citiviser MVP entry flow that does not show the confusing \"Complete your profile setup\" state from the screenshot, and instead provides clear, role-based next steps after login (Customer vs Partner).",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-basic-customer-facing-mvp-ui-that-is-distinct-from-the-partner-ui-a-public-listings-browse-page-using-the-backend-public-listing-api-and-a-property-details-page-using-the-backend-get-by-id-api",
+      "title": "Create a basic Customer-facing MVP UI that is distinct from the Partner UI: a public listings browse page (using the backend public listing API) and a property details page (using the backend get-by-id API).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-rebuild-role-assignment-and-enforcement-so-that-the-customer-vs-partner-choice-is-explicit-in-the-ui-and-correctly-mapped-to-backend-roles-and-route-guards-behave-predictably-no-missing-screens-after-login",
+      "title": "Rebuild role assignment and enforcement so that the Customer vs Partner choice is explicit in the UI and correctly mapped to backend roles, and route guards behave predictably (no missing screens after login).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-customer-personalized-home-feed-page-that-shows-5-10-ai-ranked-listings-per-session-using-on-device-heuristics-no-external-ai-tailored-to-indian-user-preferences-with-inputs-including-trust-signals-verification-seasonal-trends-and-user-behavior-views-favorites-searches",
+      "title": "Add a Customer personalized Home Feed page that shows 5–10 ‘AI-ranked’ listings per session using on-device heuristics (no external AI), tailored to Indian user preferences with inputs including trust signals (verification), seasonal trends, and user behavior (views/favorites/searches).",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-upgrade-the-customer-browse-experience-to-include-robust-search-and-filters-for-delhi-inventory-text-search-area-landmark-name-description-price-range-type-stay-event-sub-type-and-a-verified-only-toggle-ensure-filters-are-reflected-in-the-query-key-and-ui-state",
+      "title": "Upgrade the customer browse experience to include robust search and filters for Delhi inventory: text search (area/landmark/name/description), price range, type (stay/event), sub-type, and a ‘Verified only’ toggle; ensure filters are reflected in the query key and UI state.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-customer-booking-ui-from-property-details-allow-selecting-dates-times-stay-nights-or-event-time-blocks-show-a-booking-review-step-then-create-the-booking-via-backend-and-show-a-confirmation-screen-with-booking-reference-and-status",
+      "title": "Add customer booking UI: from Property Details, allow selecting dates/times (stay nights or event time blocks), show a booking review step, then create the booking via backend and show a confirmation screen with booking reference and status.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-stripe-ready-payment-scaffolding-for-bookings-add-backend-payment-records-tied-to-bookings-and-frontend-ui-that-can-initiate-a-payment-step-when-configuration-is-present-if-not-configured-the-ui-must-clearly-fall-back-to-a-payments-not-configured-yet-message-without-breaking-booking",
+      "title": "Implement Stripe-ready payment scaffolding for bookings: add backend Payment records tied to bookings and frontend UI that can initiate a payment step when configuration is present; if not configured, the UI must clearly fall back to a ‘Payments not configured yet’ message without breaking booking.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-partner-booking-management-tools-and-a-partner-dashboard-show-key-metrics-properties-count-bookings-count-by-status-and-a-bookings-list-for-the-partner-s-properties-with-backend-endpoints-to-list-bookings-for-properties-owned-by-the-caller",
+      "title": "Add Partner booking management tools and a Partner dashboard: show key metrics (properties count, bookings count by status) and a bookings list for the partner’s properties, with backend endpoints to list bookings for properties owned by the caller.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-static-generated-brand-assets-and-use-them-in-the-customer-and-partner-ui-include-a-citiviser-logo-a-delhi-themed-hero-banner-illustration-and-a-neutral-property-placeholder-image-serve-these-as-frontend-static-assets-no-backend-image-routing",
+      "title": "Add static generated brand assets and use them in the customer and partner UI: include a Citiviser logo, a Delhi-themed hero banner illustration, and a neutral property placeholder image; serve these as frontend static assets (no backend image routing).",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-role-selection-flow-so-choosing-the-customer-role-and-submitting-does-not-fail-immediately-and-does-not-show-the-message-failed-to-set-up-your-role-please-try-again",
+      "title": "Fix the role-selection flow so choosing the Customer role and submitting does not fail immediately and does not show the message \"Failed to set up your role. Please try again.\".",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-align-frontend-role-mapping-and-backend-role-assignment-so-that-the-role-value-sent-by-rolesetup-for-customer-is-accepted-by-the-backend-role-assignment-api-and-results-in-a-stable-non-error-customer-role-state-when-subsequently-fetched-via-getcalleruserrole",
+      "title": "Align frontend role mapping and backend role assignment so that the role value sent by RoleSetup for \"Customer\" is accepted by the backend role-assignment API and results in a stable, non-error customer role state when subsequently fetched via getCallerUserRole.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-rolesetup-error-observability-when-role-assignment-fails-show-a-user-friendly-english-error-message-derived-from-the-underlying-failure-fallback-to-the-existing-generic-message-and-ensure-the-failure-is-reliably-logged-to-the-browser-console-with-enough-detail-to-diagnose-including-the-rejected-error-message-string",
+      "title": "Improve RoleSetup error observability: when role assignment fails, show a user-friendly English error message derived from the underlying failure (fallback to the existing generic message), and ensure the failure is reliably logged to the browser console with enough detail to diagnose (including the rejected error message/string).",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-frontend-listing-pages-to-handle-high-traffic-large-datasets-by-using-paginated-queries-react-query-for-customer-browse-and-partner-my-properties-with-clear-loading-states-retry-affordances-and-no-ui-freezing-when-many-records-exist",
+      "title": "Update frontend listing pages to handle high-traffic/large datasets by using paginated queries (React Query) for customer browse and partner “My Properties”, with clear loading states, retry affordances, and no UI freezing when many records exist.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-frontend-resilience-for-transient-canister-network-failures-under-traffic-e-g-canister-stopped-temporary-reject-detect-these-failures-show-a-clear-english-service-temporarily-unavailable-message-and-allow-the-user-to-retry-without-a-full-reload",
+      "title": "Improve frontend resilience for transient canister/network failures under traffic (e.g., canister stopped / temporary reject): detect these failures, show a clear English “service temporarily unavailable” message, and allow the user to retry without a full reload.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-role-assignment-call-used-by-rolesetup-so-it-calls-the-self-assignment-backend-api-not-an-admin-only-endpoint-and-make-the-ui-send-the-correct-role-value-corresponding-to-the-user-s-selection-customer-vs-partner-instead-of-always-sending-the-same-role",
+      "title": "Update the frontend role assignment call used by RoleSetup so it calls the self-assignment backend API (not an admin-only endpoint), and make the UI send the correct role value corresponding to the user's selection (Customer vs Partner) instead of always sending the same role.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-rolesetup-displays-a-user-friendly-english-error-message-when-role-assignment-fails-including-the-backend-provided-message-when-available-and-reliably-logs-the-underlying-error-details-to-the-browser-console-for-debugging",
+      "title": "Ensure RoleSetup displays a user-friendly English error message when role assignment fails, including the backend-provided message when available, and reliably logs the underlying error details to the browser console for debugging.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-a-clean-svg-version-of-the-uploaded-citiviser-logo-from-1000273882-png-and-add-it-as-a-static-asset-under-frontend-public-assets-generated-replacing-the-current-placeholder-logo-asset-used-by-the-site",
+      "title": "Generate a clean SVG version of the uploaded Citiviser logo (from 1000273882.png) and add it as a static asset under frontend/public/assets/generated, replacing the current placeholder logo asset used by the site.",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-shared-header-so-the-citiviser-logo-uses-the-new-svg-asset-and-appears-consistently-across-all-routes-customer-and-partner-experiences",
+      "title": "Update the shared Header so the Citiviser logo uses the new SVG asset and appears consistently across all routes (customer and partner experiences).",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-the-new-citiviser-svg-logo-to-the-landing-page-hero-section-signed-out-home-page-and-the-primary-hero-banner-area-used-for-the-main-hero-experience-ensuring-it-is-visually-integrated-spacing-alignment-and-responsive",
+      "title": "Add the new Citiviser SVG logo to the landing page hero section (signed-out Home page) and the primary hero banner area used for the main hero experience, ensuring it is visually integrated (spacing/alignment) and responsive.",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-frontend-is-properly-connected-to-the-backend-canister-so-key-pages-browse-listings-home-feed-partner-dashboard-properties-can-successfully-call-backend-apis-when-the-canister-is-running-if-miswired-wrong-canister-id-agent-config-fix-the-wiring-without-editing-immutable-hook-files",
+      "title": "Ensure the frontend is properly connected to the backend canister so key pages (browse listings, home feed, partner dashboard/properties) can successfully call backend APIs when the canister is running; if miswired (wrong canister ID/agent config), fix the wiring without editing immutable hook files.",
+      "reqIds": [
+        "REQ-37"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-citiviser-customer-booking-flow-and-related-ui-copy-to-explicitly-exclude-confirmation-emails-ensuring-there-is-no-attempt-to-send-emails-and-no-user-facing-text-promises-an-emailed-confirmation",
+      "title": "Update the Citiviser customer booking flow and related UI copy to explicitly exclude confirmation emails, ensuring there is no attempt to send emails and no user-facing text promises an emailed confirmation.",
+      "reqIds": [
+        "REQ-38"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-robots-txt-file-at-the-root-level-of-the-project-and-ensure-it-is-included-in-the-production-build-deployment-so-it-is-publicly-accessible-on-the-live-domain-at-https-citiviser-g8x-caffeine-xyz-robots-txt-without-requiring-authentication",
+      "title": "Create a robots.txt file at the root level of the project and ensure it is included in the production build/deployment so it is publicly accessible on the live domain at https://citiviser-g8x.caffeine.xyz/robots.txt without requiring authentication.",
+      "reqIds": [
+        "REQ-39"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-set-the-robots-txt-content-to-be-exactly-the-following-two-lines-no-additional-directives-no-extra-whitespace-lines-and-do-not-modify-the-content-user-agent-allow",
+      "title": "Set the robots.txt content to be exactly the following two lines (no additional directives, no extra whitespace/lines, and do not modify the content):\nUser-agent: *\nAllow: /",
+      "reqIds": [
+        "REQ-40"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-after-deployment-verify-and-document-in-release-notes-or-deployment-checklist-output-that-visiting-robots-txt-on-https-citiviser-g8x-caffeine-xyz-returns-http-200-and-displays-exactly-user-agent-allow",
+      "title": "After deployment, verify and document (in release notes or deployment checklist output) that visiting /robots.txt on https://citiviser-g8x.caffeine.xyz returns HTTP 200 and displays exactly:\nUser-agent: *\nAllow: /",
+      "reqIds": [
+        "REQ-41"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-eliminate-mixed-package-manager-usage-across-the-monorepo-workspaces-so-the-project-uses-exactly-one-package-manager-consistently-npm-or-pnpm-with-only-the-corresponding-lockfile-committed-and-no-conflicting-lockfiles-present-in-any-workspace",
+      "title": "Eliminate mixed package-manager usage across the monorepo/workspaces so the project uses exactly one package manager consistently (npm OR pnpm), with only the corresponding lockfile committed and no conflicting lockfiles present in any workspace.",
+      "reqIds": [
+        "REQ-42"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-workspace-configuration-so-the-root-workspace-definition-and-each-workspace-project-are-valid-and-installable-and-dependency-installation-succeeds-from-a-clean-state",
+      "title": "Fix workspace configuration so the root workspace definition and each workspace project are valid and installable, and dependency installation succeeds from a clean state.",
+      "reqIds": [
+        "REQ-43"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-set-the-node-js-runtime-version-used-for-build-deploy-to-an-lts-version-18-x-or-20-x-and-ensure-the-version-requirement-is-enforced-consistently-for-installs-builds",
+      "title": "Set the Node.js runtime version used for build/deploy to an LTS version (18.x or 20.x) and ensure the version requirement is enforced consistently for installs/builds.",
+      "reqIds": [
+        "REQ-44"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-resolve-dependency-and-peer-dependency-conflicts-causing-installation-failure-by-removing-unnecessary-dependencies-and-aligning-dependency-versions-across-workspaces-where-required",
+      "title": "Resolve dependency and peer-dependency conflicts causing installation failure by removing unnecessary dependencies and aligning dependency versions across workspaces where required.",
+      "reqIds": [
+        "REQ-45"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-regenerate-lockfile-s-from-a-clean-state-delete-node-modules-and-the-lockfile-then-run-a-fresh-install-and-redeploy-confirm-the-production-build-succeeds-without-npm-install-error",
+      "title": "Regenerate lockfile(s) from a clean state (delete node_modules and the lockfile, then run a fresh install) and redeploy; confirm the production build succeeds without [NPM_INSTALL_ERROR].",
+      "reqIds": [
+        "REQ-46"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Implement core database structure (Users/Partners, Properties, Bookings, Payments, Favorites, heuristic ranking scores) for Citiviser MVP",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Customer frontend: personalized home feed (heuristic-ranked 5–10 listings per session), search/filters, property details, booking flow",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Stripe-only payments integration for bookings (secure checkout + confirmation)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Heuristic personalization layer tailored to Indian preferences: ranking based on user behavior, seasonal trends, and trust/verification signals (no external AI calls)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Implement the core backend data model and stable persistence for Citiviser focused on Partners and Properties, including: Users/Partners (principal-based identity, role), Properties (type stay/event, sub-type, Delhi location fields, description, pricing, media list, availability summary fields, verification status/completeness score, timestamps). Ensure all records have unique IDs and are stored in stable structures suitable for canister upgrades.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Create backend APIs for Partner Property Listing management: createProperty, updateProperty, deleteProperty (or archiveProperty), getPropertyById, listMyProperties (for the calling partner), and listPropertiesPublic (public read for later customer use). Enforce that only the property owner can update/delete their own properties.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Support property media for listings in the backend by storing a bounded list of image references per property (either URLs or base64/data-URL strings). Apply validation limits (e.g., max number of images per property and max length per image reference) and return user-friendly validation errors in English.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Rebuild the backend state model to be upgrade-safe and aligned with a Citiviser MVP foundation: stable storage for principals/users (role) and properties with unique IDs and timestamps, while keeping the single-actor architecture.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Rebuild/standardize Partner Property Listing backend APIs to match the rebuilt data model and return consistent, user-friendly English errors for authorization and validation failures (including bounded media validation).",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Customer search & filters: robust search (area/landmark/type) + filter controls (price range, type, sub-type, verified-only) on listings browse page",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Customer booking system: booking creation flow (date/time selection, review, confirmation screens) with backend Bookings model + APIs (createBooking, getBooking, listMyBookings)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Favorites/wishlist: allow customers to save/unsave properties and view saved list; backend Favorites model + APIs",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Backend resilience: implement safe initialization/default empty-state handling and consistent, user-friendly errors for public/partner APIs when state is uninitialized/empty or dependencies are unavailable",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Extend the backend data model (upgrade-safe, stable storage) to include Bookings linked to Properties and Principals, including fields for stay/event time selection, amount, status, and timestamps, while keeping the single-actor architecture in backend/main.mo.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Add backend APIs for the customer booking lifecycle: createBooking, getBookingById, and listMyBookings, with authorization enforcement (customer can only access their own bookings) and user-friendly English validation errors.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Implement backend Favorites (wishlist) storage and APIs so customers can save/unsave properties and list their saved properties, with stable persistence and authorization (only caller can mutate/read their favorites).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-22",
+      "summary": "Apply actual scalability improvements to backend/frontend so the site can handle higher traffic and multiple simultaneous users reliably (performance, concurrency-safe state access, pagination/caching where appropriate, resilient UI loading/error states).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Improve backend read scalability by avoiding full-map materialization (e.g., `properties.values().toArray()` / `bookings.values().toArray()`) in listing/query endpoints, and introduce paginated APIs for high-cardinality lists (public properties, partner properties, bookings) so requests can be served efficiently under load.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-24",
+      "summary": "Improve backend write scalability and correctness under concurrent usage by making ID generation collision-resistant (replace `Time.now().toText()` as the sole ID source for Properties/Bookings/Payments) and ensuring updates set `updatedAt` consistently.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Add backend-side lightweight indexing to reduce query cost for common access patterns under traffic: (1) properties by owner (partner), (2) properties by Delhi city + type, and (3) bookings by customer and by property/partner; keep indexes updated on create/update/delete.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-26",
+      "summary": "Harden backend endpoints for traffic resilience by replacing trap-driven control flow for expected failures (not found, validation, unauthorized) with consistent, user-friendly English errors that the frontend can display without crashing, and ensure empty/uninitialized state returns safe defaults (e.g., empty lists).",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-29",
+      "summary": "Generate an SVG version of the provided Citiviser logo, replace the current placeholder logo asset, and integrate it on the landing page and hero section across both Customer and Partner frontends.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-30",
+      "summary": "Ensure both frontends are properly connected/wired to the backend canister APIs (correct agent/canister IDs/config, stable API calls), so the UI functions end-to-end without broken integrations.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-31",
+      "summary": "Occasion-first discovery: homepage + search that prioritizes occasion type (Wedding/Birthday/Corporate/Party) with inputs (location, date, capacity, budget) and recommended sorting tuned for conversion",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-32",
+      "summary": "Structured pricing transparency: listings must show pricing breakdown (base price, per-guest cost if applicable, additional charges) on cards and detail pages; avoid vague “starting from”",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-33",
+      "summary": "Trust & differentiation UI blocks: verified badge system, prominent “Event + Stay” indicator on listing cards, and trust blocks on listing page (cancellation summary, secure payment explanation, platform protection statement)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-34",
+      "summary": "Availability system: backend Availability model + APIs and a listing-detail availability calendar UI showing real availability for instant booking",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-35",
+      "summary": "Amenities + occasion suitability: data model (Amenities, OccasionTypes) and customer-facing filters (amenities, indoor/outdoor, stay option, occasion suitability) with fast-loading listings grid",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-36",
+      "summary": "SEO & trust infrastructure: robots.txt (Allow:/), sitemap.xml, SEO-friendly URLs, metadata support, and structured data markup for listings",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-37",
+      "summary": "Public SEO footer pages: About, Blog, Privacy Policy, Terms & Conditions, Security Guidelines, Contact; all publicly accessible and SEO-optimized",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-38",
+      "summary": "Booking flow without email: fast multi-step booking (select date, customer details, Stripe payment, confirmation page) with secure data handling; no automated confirmation email",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-39",
+      "summary": "Create, deploy, and verify a root-level robots.txt served publicly at /robots.txt (HTTP 200, no auth) with exact content: \"User-agent: * Allow: /\"",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-40",
+      "summary": "Create, deploy, and verify a root-level sitemap.xml served publicly at /sitemap.xml (HTTP 200, Content-Type: application/xml, included in prod build) including homepage, listings, dynamic listing URLs (auto-generated), and public footer pages (blog/about/privacy/terms/security/contact).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-41",
+      "summary": "Fix deployment build failure [NPM_INSTALL_ERROR] across both workspace projects by standardizing on a single package manager, regenerating lockfiles, ensuring Node LTS (18/20), resolving peer dependency/workspace config issues, and performing a clean install before redeploy.",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Citiviser",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
